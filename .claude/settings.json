@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s http://localhost:4321/glossary/)",
+      "Bash(curl -s -o /dev/null -w \"dev server still OK: %{http_code}\\\\n\" http://localhost:4321/)",
+      "Bash(curl -s -o /dev/null -w \"home: %{http_code}\\\\n\" http://localhost:4321/)",
+      "Bash(curl -s http://localhost:4321/)",
+      "Bash(curl -s http://localhost:4321/ -o /c/personal/projects/my-blog/.tmp_home.html)",
+      "Read(//tmp/**)",
+      "Bash(curl -s http://localhost:4321/ -o \"c:\\\\personal\\\\projects\\\\my-blog\\\\.tmp_home.html\")",
+      "Bash(curl -s -o /dev/null -w \"post page: %{http_code}\\\\n\" http://localhost:4321/blog/stock-trading-pipeline/)",
+      "Bash(curl -s http://localhost:4321/glossary/ -o \"c:\\\\personal\\\\projects\\\\my-blog\\\\.tmp_glossary.html\")",
+      "Bash(gh auth *)",
+      "PowerShell(Get-Command gh -ErrorAction SilentlyContinue)",
+      "PowerShell(gh --version 2>&1)",
+      "PowerShell(gh auth status 2>&1)",
+      "Bash(git init *)",
+      "Bash(git add *)"
+    ]
+  }
+}

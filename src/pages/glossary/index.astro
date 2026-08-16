@@ -1,0 +1,153 @@
+---
+import SidebarLayout from '../../layouts/SidebarLayout.astro';
+import { getCollection } from 'astro:content';
+
+const terms = (await getCollection('glossary')).sort((a, b) =>
+  a.data.term.localeCompare(b.data.term)
+);
+
+const categoryOrder = ['Airflow', 'Python'];
+const termsByCategory = new Map<string, typeof terms>();
+for (const entry of terms) {
+  const cat = entry.data.category;
+  if (!termsByCategory.has(cat)) termsByCategory.set(cat, []);
+  termsByCategory.get(cat)!.push(entry);
+}
+const extraCategories = [...termsByCategory.keys()]
+  .filter((c) => !categoryOrder.includes(c))
+  .sort((a, b) => a.localeCompare(b));
+const categories = [...categoryOrder, ...extraCategories].filter((c) => termsByCategory.has(c));
+---
+<SidebarLayout title="Glossary — Mohan">
+  <h1>Glossary</h1>
+  <p style="color: var(--muted);">Quick definitions of terms I use often — click a card to flip it, or open a term for the full write-up.</p>
+
+  {categories.map((cat) => (
+    <section class="category-section">
+      <h2 class="category-heading">{cat}</h2>
+      <div class="flashcard-grid">
+        {termsByCategory.get(cat)!.map((entry) => (
+          <div class="flashcard" tabindex="0" role="button" aria-pressed="false" aria-label={`Flashcard: ${entry.data.term}. Press to flip.`}>
+            <div class="flashcard-inner">
+              <div class="flashcard-face flashcard-front">
+                <div class="fc-category">{entry.data.category}</div>
+                <div class="fc-term">{entry.data.term}</div>
+                <div class="fc-hint">Tap to flip</div>
+              </div>
+              <div class="flashcard-face flashcard-back">
+                <div class="fc-definition">{entry.data.shortDefinition}</div>
+                <a class="fc-link" href={`/glossary/${entry.id}/`}>Full definition &rarr;</a>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  <style>
+    .category-section {
+      margin-top: 2.5rem;
+    }
+    .category-section:first-of-type {
+      margin-top: 2rem;
+    }
+    .category-heading {
+      font-size: 1.1rem;
+      margin: 0 0 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .flashcard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 1rem;
+    }
+    .flashcard {
+      perspective: 1200px;
+      height: 160px;
+      cursor: pointer;
+    }
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+    .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+    }
+    .flashcard-front {
+      justify-content: space-between;
+    }
+    .flashcard-back {
+      transform: rotateY(180deg);
+      justify-content: space-between;
+      background: var(--panel);
+      border-color: var(--panel-border);
+    }
+    .fc-category {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-2);
+    }
+    .fc-term {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1.15rem;
+      color: var(--ink);
+    }
+    .fc-hint {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+    .fc-definition {
+      font-size: 0.87rem;
+      color: var(--panel-text);
+    }
+    .fc-link {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: #fff;
+      align-self: flex-start;
+    }
+    .flashcard:hover .flashcard-face.flashcard-front {
+      border-color: var(--accent-2);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .flashcard-inner { transition: none; }
+    }
+  </style>
+
+  <script>
+    document.querySelectorAll<HTMLElement>('.flashcard').forEach((card) => {
+      const flip = () => {
+        const isFlipped = card.classList.toggle('flipped');
+        card.setAttribute('aria-pressed', String(isFlipped));
+      };
+      card.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement).closest('a')) return;
+        flip();
+      });
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          flip();
+        }
+      });
+    });
+  </script>
+</SidebarLayout>

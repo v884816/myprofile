@@ -1,0 +1,27 @@
+---
+import { getCollection, render } from 'astro:content';
+import SidebarLayout from '../../layouts/SidebarLayout.astro';
+import Giscus from '../../components/Giscus.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((post) => ({
+    params: { id: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+<SidebarLayout title={`${post.data.title} — Mohan`} description={post.data.description}>
+  <h1 style="margin-top: 0; margin-bottom: 0.5rem;">{post.data.title}</h1>
+  <div style="font-family: var(--font-mono); color: var(--muted); font-size: 0.8rem; margin-bottom: 2.25rem; display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+    <span>{post.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</span>
+    {post.data.tags.length > 0 && post.data.tags.map((tag) => (
+      <span style="background: #EAEBEF; padding: 0.15rem 0.55rem; border-radius: 5px;">{tag}</span>
+    ))}
+  </div>
+  <Content />
+  <Giscus />
+</SidebarLayout>

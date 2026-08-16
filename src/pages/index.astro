@@ -1,0 +1,70 @@
+---
+import SidebarLayout from '../layouts/SidebarLayout.astro';
+
+const pastCompanies = ["BNP Paribas", "Capgemini", "Verizon"];
+---
+<SidebarLayout title="Mohan Kumar Venugopal — About">
+  <div style="display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
+    <div style="width: 96px; height: 96px; border-radius: 50%; flex-shrink: 0; background: var(--panel); border: 1px solid var(--panel-border); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 700; font-size: 1.6rem; color: var(--panel-text);">
+      MK
+    </div>
+    <div>
+      <h1 style="margin-bottom: 0.2rem;">Mohan Kumar Venugopal</h1>
+      <p style="color: var(--muted); font-size: 1.05rem; margin-top: 0;">
+        Data Enthusiast, Mentor, Guide 
+      </p>
+    </div>
+  </div>
+
+  <!-- Career chain, styled as a DAG -- the same shape as the Airflow DAGs I write about -->
+  <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0; margin: 1.75rem 0 2rem; font-family: var(--font-mono); font-size: 0.8rem;">
+    {pastCompanies.map((company, i) => (
+      <>
+        <span style="display: inline-flex; align-items: center; gap: 0.45rem; color: #2A2E38; background: #fff; border: 1px solid var(--border); padding: 0.35rem 0.75rem; border-radius: 999px; white-space: nowrap;">
+          <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--accent-2); display: inline-block;"></span>
+          x-{company}
+        </span>
+        {i < pastCompanies.length - 1 && (
+          <span style="color: var(--muted); padding: 0 0.4rem; font-size: 0.9rem;">&#9656;</span>
+        )}
+      </>
+    ))}
+  </div>
+
+  <p>
+    I'm a data and solutions architect with <strong>2+ decades</strong> in IT, the last
+    <strong>18+ years</strong> focused on ETL/ELT and enterprise data platform architecture.
+    Over two decades I've architected large-scale data platforms across banking, media,
+    and telecom — building data hubs on Hadoop/Spark/Kafka, leading enterprise data
+    warehouse migrations, and driving cloud modernization on AWS.
+  </p>
+
+  <p>
+    I work across the full AWS data stack — S3, Redshift, Glue, EMR, Athena, Lambda, Step
+    Functions, and Airflow (MWAA) — alongside big data engines like Spark, Hadoop, Hive,
+    Kafka, Ab Initio, and Informatica. Beyond the technical side, I've spent
+    <strong>17+ years in people leadership</strong>, managing engineering teams up to 75
+    people through full project lifecycles, from architecture through delivery.
+  </p>
+
+  <p>
+    This site is where I write up projects I build on my own time — real pipelines, real
+    debugging, no cleaned-up tutorial version. Browse posts on the left, or check the
+    <a href="/glossary/">glossary</a> for quick definitions of terms I use often.
+  </p>
+
+  <h2>Highlights</h2>
+  <ul>
+    <li>AWS Certified Solutions Architect – Associate (2025)</li>
+    <li>Domain experience: state &amp; public benefits, corporate &amp; investment banking, media &amp; entertainment, telecom</li>
+    <li>Led teams of up to 75 engineers; 17+ years in people management</li>
+    <li>Deep hands-on background: Spark, Kafka, Hadoop, Ab Initio, Informatica, Airflow, Redshift, EMR</li>
+  </ul>
+
+  <h2>Get in touch</h2>
+  <p>
+    <a href="https://linkedin.com/in/mohan-kumar-887329a" target="_blank" rel="noopener">LinkedIn</a>
+    &nbsp;·&nbsp;
+    <a href="mailto:vmohankumarin@gmail.com">Email</a>
+  </p>
+</SidebarLayout>

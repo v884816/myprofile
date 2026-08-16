@@ -1,0 +1,23 @@
+---
+import { getCollection, render } from 'astro:content';
+import SidebarLayout from '../../layouts/SidebarLayout.astro';
+
+export async function getStaticPaths() {
+  const terms = await getCollection('glossary');
+  return terms.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+<SidebarLayout title={`${entry.data.term} — Glossary`} description={entry.data.shortDefinition}>
+  <a href="/glossary/" style="font-family: var(--font-mono); font-size: 0.82rem;">&larr; All terms</a>
+  <div style="font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-2); margin-top: 1.25rem;">
+    {entry.data.category}
+  </div>
+  <h1 style="margin-top: 0.35rem; margin-bottom: 1.5rem;">{entry.data.term}</h1>
+  <Content />
+</SidebarLayout>
