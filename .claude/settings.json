@@ -27,7 +27,9 @@
       "Bash(git merge *)",
       "Bash(git commit *)",
       "Bash(curl -s https://api.github.com/repos/v884816/myprofile)",
-      "Bash(curl -s http://localhost:4321/blog/stock-trading-pipeline/ -o \"c:\\\\personal\\\\projects\\\\my-blog\\\\.tmp_post.html\")"
+      "Bash(curl -s http://localhost:4321/blog/stock-trading-pipeline/ -o \"c:\\\\personal\\\\projects\\\\my-blog\\\\.tmp_post.html\")",
+      "Bash(curl -s -o /dev/null -w \"post: %{http_code}\\\\n\" http://localhost:4321/blog/postgres-table-partitioning/)",
+      "Bash(curl -s -o /dev/null -w \"post: %{http_code}\\\\n\" http://localhost:4321/blog/postgres-index-skew/)"
     ]
   }
 }
