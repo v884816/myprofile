@@ -306,6 +306,10 @@ textarea { min-height: 70px; resize: vertical; }
         <input type="text" id="name" autocomplete="name" placeholder="e.g. Ramesh & Priya">
       </div>
       <div class="field">
+        <label for="phone">Your phone number (optional)</label>
+        <input type="tel" id="phone" autocomplete="tel" inputmode="tel" placeholder="e.g. 301-555-1234">
+      </div>
+      <div class="field">
         <span class="legend" id="att-label">Will you join us?</span>
         <div class="seg" role="radiogroup" aria-labelledby="att-label">
           <input type="radio" name="att" id="att-yes" value="yes" checked><label for="att-yes">Yes, we'll be there</label>
@@ -375,6 +379,9 @@ textarea { min-height: 70px; resize: vertical; }
   var HOST_PHONE = "15714716116";   // Mohan Kumar
   var HOST_PHONE_2 = "12406089505"; // Sangeetha
 
+  // Google Sheet web app URL (ends in /exec). Leave empty to skip saving to the sheet.
+  var SHEET_URL = "https://script.google.com/macros/s/AKfycby_eGzCgmimOlOrNtGlZG7V5Q1Hw1uxd20P50uzXQikLkTJwvdEgRT-4M7-LCrQ2AnR/exec";
+
   var $ = function (id) { return document.getElementById(id); };
   var form = $("rsvp-form"), out = $("out"), msgEl = $("msg"), wa = $("wa"), err = $("err");
 
@@ -431,10 +438,41 @@ textarea { min-height: 70px; resize: vertical; }
     $("send1").focus();
   });
 
+  var lastSaved = "";
+  function saveToSheet(sentTo) {
+    if (!SHEET_URL) return;
+    var a = att();
+    var data = {
+      name: $("name").value.trim(),
+      phone: $("phone").value.trim(),
+      coming: a === "yes" ? "Yes" : a === "maybe" ? "Maybe" : "No",
+      adults: a === "no" ? 0 : num("adults"),
+      kids: a === "no" ? 0 : num("kids"),
+      message: $("note").value.trim(),
+      sentTo: sentTo
+    };
+    var key = [data.name, data.phone, data.coming, data.adults, data.kids, data.message].join("|");
+    if (key === lastSaved) return;          // same reply already saved (e.g. tapped twice)
+    lastSaved = key;
+    var body = Object.keys(data).map(function (k) {
+      return encodeURIComponent(k) + "=" + encodeURIComponent(data[k]);
+    }).join("&");
+    try {
+      // sendBeacon survives the jump to WhatsApp; fetch is the fallback.
+      var blob = new Blob([body], { type: "application/x-www-form-urlencoded" });
+      if (navigator.sendBeacon && navigator.sendBeacon(SHEET_URL, blob)) return;
+    } catch (e) {}
+    try {
+      fetch(SHEET_URL, { method: "POST", mode: "no-cors", keepalive: true,
+        headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body });
+    } catch (e) {}
+  }
+
   ["send1", "send2"].forEach(function (id) {
     $(id).addEventListener("click", function () {
       msgEl.textContent = buildText();
       wa.href = this.href;
+      saveToSheet(id === "send1" ? "Mohan Kumar" : "Sangeetha");
     });
   });
 
@@ -445,6 +483,7 @@ textarea { min-height: 70px; resize: vertical; }
   $("edit").addEventListener("click", function () { out.hidden = true; form.hidden = false; $("name").focus(); });
 
   $("copy2").addEventListener("click", function () {
+    saveToSheet("Copied (sent manually)");
     var box = $("msg2"), status = $("copy2-status");
     function selectIt() {
       try { var r = document.createRange(); r.selectNodeContents(box); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e) {}
